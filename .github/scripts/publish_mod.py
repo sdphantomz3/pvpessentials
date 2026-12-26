@@ -537,7 +537,7 @@ class CurseForgePublisher:
         }
         if info.depends_dlib and self.dep_project_id:
             relation: dict[str, Any] = {
-                "projectID": str(self.dep_project_id),
+                "projectID": int(self.dep_project_id),
                 "type": "requiredDependency",
             }
             if self.dep_slug:
