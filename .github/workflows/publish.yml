@@ -1,0 +1,48 @@
+name: publish
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: "Release tags to sync, comma-separated (blank = all published releases)"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Show what would be uploaded without uploading"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+
+      - name: publish release assets
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAGS: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tags }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          MODRINTH_PROJECT_ID: dmRZ3797
+          MODRINTH_SLUG: drypted-pvp-essentials
+          CURSEFORGE_PROJECT_ID: "1073016"
+          CURSEFORGE_SLUG: pvp-essentials
+          MODRINTH_DEPENDENCY_PROJECT_ID: Iz8w3MCj
+          CURSEFORGE_DEPENDENCY_PROJECT_ID: "1584184"
+          CURSEFORGE_DEPENDENCY_SLUG: dlib
+        run: python3 .github/scripts/publish_mod.py
