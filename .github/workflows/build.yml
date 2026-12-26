@@ -19,6 +19,16 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
+      - name: checkout dlib
+        uses: actions/checkout@v6
+        with:
+          repository: sdphantomz3/dlib
+          ref: 26.2
+          path: dlib
+      - name: publish dlib to local maven
+        run: |
+          chmod +x ./dlib/gradlew
+          ./dlib/gradlew -p dlib publishToMavenLocal --no-daemon
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: build

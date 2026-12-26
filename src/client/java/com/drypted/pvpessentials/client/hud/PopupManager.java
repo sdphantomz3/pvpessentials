@@ -1,5 +1,6 @@
 package com.drypted.pvpessentials.client.hud;
 
+import com.drypted.pvpessentials.client.util.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -68,8 +69,8 @@ public class PopupManager {
         graphics.fill(popupX, popupY, popupX + 1, popupY + popupH, borderColor);
         graphics.fill(popupX + popupW - 1, popupY, popupX + popupW, popupY + popupH, borderColor);
 
-        graphics.centeredText(mc.font, "HUD Layout Editor unavailable", popupX + popupW / 2, popupY + 8, textColor);
-        graphics.centeredText(mc.font, "Switch to Set Manually mode first", popupX + popupW / 2, popupY + 22, textColor);
+        RenderUtil.drawCenteredText(graphics, mc.font, "HUD Layout Editor unavailable", popupX + popupW / 2, popupY + 8, textColor);
+        RenderUtil.drawCenteredText(graphics, mc.font, "Switch to Set Manually mode first", popupX + popupW / 2, popupY + 22, textColor);
 
         return true;
     }

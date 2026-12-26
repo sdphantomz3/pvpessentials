@@ -2,10 +2,10 @@ package com.drypted.pvpessentials.client.hud;
 
 import com.drypted.dlib.client.config.ConfigManager;
 import com.drypted.pvpessentials.client.PVPEssentialsClient;
+import com.drypted.pvpessentials.client.util.ClientCompat;
 import com.drypted.pvpessentials.client.util.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -72,7 +72,7 @@ public class ArrowHud {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
 
-        if (player == null || player.isSpectator() || minecraft.gui.hud.isHidden()) return;
+        if (player == null || player.isSpectator() || ClientCompat.isHudHidden()) return;
 
         ItemStack weaponStack = getWeaponStack(player);
         if (weaponStack.isEmpty()) return;
@@ -86,10 +86,6 @@ public class ArrowHud {
         int renderY = pos[1];
 
         renderArrow(graphics, renderX, renderY);
-    }
-
-    public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
-        render(graphics);
     }
 
     /**
@@ -133,14 +129,14 @@ public class ArrowHud {
         int containerSize = player.getInventory().getContainerSize();
         for (int i = 0; i < containerSize; i++) {
             ItemStack slotStack = player.getInventory().getItem(i);
-            if (!slotStack.isEmpty() && ItemStack.isSameItemSameComponents(slotStack, cachedProjectile)) {
+            if (!slotStack.isEmpty() && ClientCompat.sameItem(slotStack, cachedProjectile)) {
                 cachedAmmoCount += slotStack.getCount();
             }
         }
     }
 
     private static void renderArrow(GuiGraphicsExtractor g, int renderX, int renderY) {
-        g.item(cachedProjectile, renderX, renderY);
+        RenderUtil.drawItem(g, cachedProjectile, renderX, renderY);
         String countText = cachedIsCreative ? "\u221E" : String.valueOf(cachedAmmoCount);
         int textX = renderX + 18;
         int textY = renderY + 4;

@@ -9,12 +9,17 @@ import com.drypted.pvpessentials.client.hud.ArrowHud;
 import com.drypted.pvpessentials.client.hud.MiscHud;
 import com.drypted.pvpessentials.client.hud.HudLayoutStorage;
 import com.drypted.pvpessentials.client.screen.HudEditorScreen;
+import com.drypted.pvpessentials.client.util.ClientCompat;
 import net.fabricmc.api.ClientModInitializer;
+//? if >=26.1 {
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.resources.Identifier;
+//?} else {
+/*import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+*///?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.resources.Identifier;
 
 import java.util.List;
 
@@ -90,8 +95,8 @@ public class PVPEssentialsClient implements ClientModInitializer {
                 ConfigManager.registerAction(MOD_ID, MOD_DISPLAY_NAME, null, "Edit HUD Positions",
                                 "pvpessentials.hudlayout.edit", "Open Editor",
                                 () -> {
-                                        Screen prev = Minecraft.getInstance().gui.screen();
-                                        Minecraft.getInstance().gui.setScreen(new HudEditorScreen(prev));
+                                        Screen prev = ClientCompat.currentScreen();
+                                        ClientCompat.setScreen(new HudEditorScreen(prev));
                                 },
                                 "Opens a drag-and-drop editor to position all HUD elements on screen.");
 
@@ -198,29 +203,56 @@ ConfigManager.registerOption(
 
                 DamageTracker.initialize();
 
+                //? if >=26.4 {
                 HudElementRegistry.attachElementBefore(
                                 VanillaHudElements.HOTBAR,
-                                Identifier.fromNamespaceAndPath(MOD_ID, "armor_hud"),
-                                this.armorHud::render);
-
+                                ClientCompat.id(MOD_ID, "armor_hud"),
+                                graphics -> this.armorHud.render(graphics));
                 HudElementRegistry.attachElementBefore(
                                 VanillaHudElements.HOTBAR,
-                                Identifier.fromNamespaceAndPath(MOD_ID, "potion_hud"),
-                                this.potionHud::render);
-
+                                ClientCompat.id(MOD_ID, "potion_hud"),
+                                graphics -> this.potionHud.render(graphics));
                 HudElementRegistry.attachElementBefore(
                                 VanillaHudElements.HOTBAR,
-                                Identifier.fromNamespaceAndPath(MOD_ID, "misc_hud"),
-                                this.miscHud::render);
-
+                                ClientCompat.id(MOD_ID, "misc_hud"),
+                                graphics -> this.miscHud.render(graphics));
                 HudElementRegistry.attachElementBefore(
                                 VanillaHudElements.CROSSHAIR,
-                                Identifier.fromNamespaceAndPath(MOD_ID, "damage_indicators"),
-                                this.damageIndicatorHud::render);
-
+                                ClientCompat.id(MOD_ID, "damage_indicators"),
+                                graphics -> this.damageIndicatorHud.render(graphics));
                 HudElementRegistry.attachElementBefore(
                                 VanillaHudElements.CROSSHAIR,
-                                Identifier.fromNamespaceAndPath(MOD_ID, "arrow_hud"),
-                                this.arrowHud::render);
+                                ClientCompat.id(MOD_ID, "arrow_hud"),
+                                graphics -> this.arrowHud.render(graphics));
+                //?} else if >=26.1 {
+                /*HudElementRegistry.attachElementBefore(
+                                VanillaHudElements.HOTBAR,
+                                ClientCompat.id(MOD_ID, "armor_hud"),
+                                (graphics, deltaTracker) -> this.armorHud.render(graphics));
+                HudElementRegistry.attachElementBefore(
+                                VanillaHudElements.HOTBAR,
+                                ClientCompat.id(MOD_ID, "potion_hud"),
+                                (graphics, deltaTracker) -> this.potionHud.render(graphics));
+                HudElementRegistry.attachElementBefore(
+                                VanillaHudElements.HOTBAR,
+                                ClientCompat.id(MOD_ID, "misc_hud"),
+                                (graphics, deltaTracker) -> this.miscHud.render(graphics));
+                HudElementRegistry.attachElementBefore(
+                                VanillaHudElements.CROSSHAIR,
+                                ClientCompat.id(MOD_ID, "damage_indicators"),
+                                (graphics, deltaTracker) -> this.damageIndicatorHud.render(graphics));
+                HudElementRegistry.attachElementBefore(
+                                VanillaHudElements.CROSSHAIR,
+                                ClientCompat.id(MOD_ID, "arrow_hud"),
+                                (graphics, deltaTracker) -> this.arrowHud.render(graphics));
+                *///?} else {
+                /*HudRenderCallback.EVENT.register((graphics, tickDelta) -> {
+                        this.armorHud.render(graphics);
+                        this.potionHud.render(graphics);
+                        this.miscHud.render(graphics);
+                        this.damageIndicatorHud.render(graphics);
+                        this.arrowHud.render(graphics);
+                });
+                *///?}
         }
 }

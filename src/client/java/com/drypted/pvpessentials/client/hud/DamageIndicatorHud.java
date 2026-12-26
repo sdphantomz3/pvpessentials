@@ -3,21 +3,16 @@ package com.drypted.pvpessentials.client.hud;
 import com.drypted.dlib.client.config.ConfigManager;
 import com.drypted.pvpessentials.client.PVPEssentialsClient;
 import com.drypted.pvpessentials.client.handler.DamageTracker;
+import com.drypted.pvpessentials.client.util.ClientCompat;
 import com.drypted.pvpessentials.client.util.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.DeltaTracker;
-//? if >=26.4 {
-import net.minecraft.client.gui.GuiPipeline;
-//?} else {
-/*import net.minecraft.client.renderer.RenderPipelines;
-*///?}
 import net.minecraft.resources.Identifier;
 
 public class DamageIndicatorHud {
 
-    private static final Identifier HEART_FULL_TEXTURE = Identifier.fromNamespaceAndPath("minecraft", "textures/gui/sprites/hud/heart/full.png");
-    private static final Identifier HEART_CONTAINER_TEXTURE = Identifier.fromNamespaceAndPath("minecraft", "textures/gui/sprites/hud/heart/container.png");
+    private static final Identifier HEART_FULL_TEXTURE = ClientCompat.id("minecraft", "textures/gui/sprites/hud/heart/full.png");
+    private static final Identifier HEART_CONTAINER_TEXTURE = ClientCompat.id("minecraft", "textures/gui/sprites/hud/heart/container.png");
 
     private static final int ELEM_WIDTH = 30;
     private static final int ELEM_HEIGHT = 14;
@@ -103,10 +98,6 @@ public class DamageIndicatorHud {
         renderDamageGraphics(graphics, baseX, baseY, getScale(), getLifetime(), isHeartsMode());
     }
 
-    public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
-        render(graphics);
-    }
-
     /**
      * Called by HudEditorScreen to render a preview at the given position.
      * Renders a static sample indicator so the user can see positioning.
@@ -116,21 +107,17 @@ public class DamageIndicatorHud {
         float scale = 1.2f;
 
         // Sample taken damage indicator
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y);
-        graphics.pose().scale(scale, scale);
+        RenderUtil.push(graphics);
+        RenderUtil.translate(graphics, x, y);
+        RenderUtil.scale(graphics, scale, scale);
 
         // Render heart icon
-        //? if >=26.4 {
-        graphics.blit(GuiPipeline.TEXTURED, HEART_CONTAINER_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
-        //?} else {
-        /*graphics.blit(RenderPipelines.GUI_TEXTURED, HEART_CONTAINER_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
-        *///?}
+        RenderUtil.drawTexture(graphics, HEART_CONTAINER_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
 
         // Render sample text
-        graphics.text(mc.font, "2.0", 10, 0, 0xFF5555, true);
+        RenderUtil.drawText(graphics, "2.0", 10, 0, 0xFF5555, true);
 
-        graphics.pose().popMatrix();
+        RenderUtil.pop(graphics);
     }
 
     private static void renderDamageGraphics(GuiGraphicsExtractor g, int baseX, int baseY, float scale, int maxAge, boolean heartsMode) {
@@ -147,35 +134,27 @@ public class DamageIndicatorHud {
             if (heartsMode) displayAmount /= 2.0f;
             String hitText = String.format("%.1f", displayAmount);
 
-            g.pose().pushMatrix();
-            g.pose().translate(renderX, renderY);
-            g.pose().scale(scale, scale);
+            RenderUtil.push(g);
+            RenderUtil.translate(g, renderX, renderY);
+            RenderUtil.scale(g, scale, scale);
 
-            g.pose().pushMatrix();
-            g.pose().translate(-7.5f, 0.5f);
+            RenderUtil.push(g);
+            RenderUtil.translate(g, -7.5f, 0.5f);
             float rotationRadians = (float) Math.toRadians(ind.rotationDegrees);
-            g.pose().rotate(rotationRadians);
-            g.pose().translate(-4.5f, -4.5f);
+            RenderUtil.rotate(g, rotationRadians);
+            RenderUtil.translate(g, -4.5f, -4.5f);
 
             if (ind.isDamageTaken) {
-                //? if >=26.4 {
-                g.blit(GuiPipeline.TEXTURED, HEART_CONTAINER_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
-                //?} else {
-                /*g.blit(RenderPipelines.GUI_TEXTURED, HEART_CONTAINER_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
-                *///?}
+                RenderUtil.drawTexture(g, HEART_CONTAINER_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
             } else {
-                //? if >=26.4 {
-                g.blit(GuiPipeline.TEXTURED, HEART_FULL_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
-                //?} else {
-                /*g.blit(RenderPipelines.GUI_TEXTURED, HEART_FULL_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
-                *///?}
+                RenderUtil.drawTexture(g, HEART_FULL_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
             }
-            g.pose().popMatrix();
+            RenderUtil.pop(g);
 
             int textColor = ind.isDamageTaken ? 0xFF5555 : 0xFFFFFF;
             RenderUtil.drawScaledText(g, hitText, 0.75f, 0, 0, textColor, alpha, true);
 
-            g.pose().popMatrix();
+            RenderUtil.pop(g);
         }
     }
 }

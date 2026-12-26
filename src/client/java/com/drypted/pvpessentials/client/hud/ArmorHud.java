@@ -2,15 +2,10 @@ package com.drypted.pvpessentials.client.hud;
 
 import com.drypted.dlib.client.config.ConfigManager;
 import com.drypted.pvpessentials.client.PVPEssentialsClient;
+import com.drypted.pvpessentials.client.util.ClientCompat;
 import com.drypted.pvpessentials.client.util.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.DeltaTracker;
-//? if >=26.4 {
-import net.minecraft.client.gui.GuiPipeline;
-//?} else {
-/*import net.minecraft.client.renderer.RenderPipelines;
-*///?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -19,7 +14,7 @@ import java.util.List;
 
 public class ArmorHud {
 
-    private static final Identifier HOTBAR_TEXTURE = Identifier.fromNamespaceAndPath("minecraft", "textures/gui/sprites/hud/hotbar.png");
+    private static final Identifier HOTBAR_TEXTURE = ClientCompat.id("minecraft", "textures/gui/sprites/hud/hotbar.png");
     private static final int SLOT_PX = 20;
     private static final int MAX_COLS = 4;
 
@@ -109,10 +104,6 @@ public class ArmorHud {
         renderAt(graphics, armorItems, startX, baseYPos);
     }
 
-    public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
-        render(graphics);
-    }
-
     /**
      * Called by HudEditorScreen to render a preview at the given position.
      */
@@ -145,17 +136,8 @@ public class ArmorHud {
             int srcHeight = (totalRows == 1) ? 22
                     : (rowIndex == 0 || rowIndex == totalRows - 1 ? 21 : 20);
             currentY -= srcHeight;
-            //? if >=26.4 {
-            g.blit(GuiPipeline.TEXTURED, HOTBAR_TEXTURE,
-                    startX, currentY, 0, srcV, textureWidth, srcHeight, 182, 22);
-            g.blit(GuiPipeline.TEXTURED, HOTBAR_TEXTURE,
-                    startX + textureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
-            //?} else {
-            /*g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE,
-                    startX, currentY, 0, srcV, textureWidth, srcHeight, 182, 22);
-            g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE,
-                    startX + textureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
-            *///?}
+            RenderUtil.drawTexture(g, HOTBAR_TEXTURE, startX, currentY, 0, srcV, textureWidth, srcHeight, 182, 22);
+            RenderUtil.drawTexture(g, HOTBAR_TEXTURE, startX + textureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
         }
 
         // Render items

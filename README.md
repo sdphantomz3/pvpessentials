@@ -2,15 +2,9 @@
 **Essential client-side PvP features, including armor, potion, and arrow HUDs, damage indicators, and much more!**
 
 Version Compatability: 
-- 26.4.1 (Fabric) -- **[WILL NOT WORK WITHOUT DLIB]**
-- 26.4 (Fabric) -- **[WILL NOT WORK WITHOUT DLIB]**
-- 26.3 (Fabric) -- **[WILL NOT WORK WITHOUT DLIB]**
-- 26.2 (Fabric) -- **[WILL NOT WORK WITHOUT DLIB]**
-- 26.1.2 (Fabric)
-- 1.21 (Fabric)
-- 1.21.1 (Fabric)
-- 1.21.4 (Fabric)
-- 1.21.11 (Fabric)
+- 1.20 – 26.4.1 (Fabric, all stable releases in between) -- **[WILL NOT WORK WITHOUT DLIB]**
+- Mod Menu is supported on all versions (optional)
+- Requires DLib 1.6.0+
 
 ---
 
@@ -52,6 +46,10 @@ Version Compatability:
 version, or target one with `./gradlew :26.4.1:build`. Each jar is written to
 `versions/<minecraft-version>/build/libs/`. Version-specific code changes are written
 with Stonecutter comments, e.g. `//? if >=26.4 { ... }`.
+
+Version differences are kept mostly in `ClientCompat` and `RenderUtil` so HUD/gameplay
+code stays shared. DLib must be built and published to Maven Local first
+(`dlib/gradlew publishToMavenLocal`), since each version consumes the matching DLib build.
 
 ---
 

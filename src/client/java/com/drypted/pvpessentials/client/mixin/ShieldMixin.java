@@ -12,9 +12,14 @@ import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderS
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
-//?} else {
+//?} else if >=1.21.9 {
 /*import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+*///?} else {
+/*import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 *///?}
@@ -117,7 +122,7 @@ public class ShieldMixin {
 
         applyShieldTransform(poseStack, isLeftHand, isBlocking);
     }
-    //?} else {
+    //?} else if >=1.21.9 {
     /*@Inject(
         method = "renderItem",
         at = @At("HEAD")
@@ -131,15 +136,58 @@ public class ShieldMixin {
         int lightCoords,
         CallbackInfo ci
     ) {
-        // 1. Ensure we only modify the first-person perspective
         if (type == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND ||
             type == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
-
-            // 2. Check if the item is a shield
             if (itemStack.is(Items.SHIELD)) {
                 boolean isLeftHand = (type == ItemDisplayContext.FIRST_PERSON_LEFT_HAND);
                 boolean isBlocking = (mob.isUsingItem() && mob.getUseItem() == itemStack);
-
+                applyShieldTransform(poseStack, isLeftHand, isBlocking);
+            }
+        }
+    }
+    *///?} else if >=1.21.5 {
+    /*@Inject(
+        method = "renderItem",
+        at = @At("HEAD")
+    )
+    private void modifyShieldRender(
+        LivingEntity mob,
+        ItemStack itemStack,
+        ItemDisplayContext type,
+        PoseStack poseStack,
+        MultiBufferSource bufferSource,
+        int lightCoords,
+        CallbackInfo ci
+    ) {
+        if (type == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND ||
+            type == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
+            if (itemStack.is(Items.SHIELD)) {
+                boolean isLeftHand = (type == ItemDisplayContext.FIRST_PERSON_LEFT_HAND);
+                boolean isBlocking = (mob.isUsingItem() && mob.getUseItem() == itemStack);
+                applyShieldTransform(poseStack, isLeftHand, isBlocking);
+            }
+        }
+    }
+    *///?} else {
+    /*@Inject(
+        method = "renderItem",
+        at = @At("HEAD")
+    )
+    private void modifyShieldRender(
+        LivingEntity mob,
+        ItemStack itemStack,
+        ItemDisplayContext type,
+        boolean leftHand,
+        PoseStack poseStack,
+        MultiBufferSource bufferSource,
+        int lightCoords,
+        CallbackInfo ci
+    ) {
+        if (type == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND ||
+            type == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
+            if (itemStack.is(Items.SHIELD)) {
+                boolean isLeftHand = (type == ItemDisplayContext.FIRST_PERSON_LEFT_HAND);
+                boolean isBlocking = (mob.isUsingItem() && mob.getUseItem() == itemStack);
                 applyShieldTransform(poseStack, isLeftHand, isBlocking);
             }
         }

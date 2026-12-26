@@ -9,11 +9,12 @@ import com.drypted.pvpessentials.client.hud.DamageIndicatorHud;
 import com.drypted.pvpessentials.client.hud.HudLayoutStorage;
 import com.drypted.pvpessentials.client.hud.MiscHud;
 import com.drypted.pvpessentials.client.hud.PotionHud;
+import com.drypted.pvpessentials.client.util.ClientCompat;
+import com.drypted.pvpessentials.client.util.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 import java.util.LinkedHashMap;
@@ -109,24 +110,21 @@ public class HudEditorScreen extends Screen {
         int btnHeight = 18;
 
         saveButton = Button.builder(
-                Component.literal("\u2713").withColor(0x55FF55),
+                Component.literal("\u2713").withStyle(s -> s.withColor(0x55FF55)),
                 btn -> { saveAndClose(); })
-                .pos(panelX + 1, panelY + 2)
-                .size(btnWidth, btnHeight)
+                .bounds(panelX + 1, panelY + 2, btnWidth, btnHeight)
                 .build();
 
         discardButton = Button.builder(
-                Component.literal("\u2717").withColor(0xFF5555),
+                Component.literal("\u2717").withStyle(s -> s.withColor(0xFF5555)),
                 btn -> { discardAndClose(); })
-                .pos(panelX + 1 + btnWidth, panelY + 2)
-                .size(btnWidth, btnHeight)
+                .bounds(panelX + 1 + btnWidth, panelY + 2, btnWidth, btnHeight)
                 .build();
 
         resetButton = Button.builder(
-                Component.literal("\u21BB").withColor(0x5555FF),
+                Component.literal("\u21BB").withStyle(s -> s.withColor(0x5555FF)),
                 btn -> { resetToDefault(); })
-                .pos(panelX + 1 + 2 * btnWidth, panelY + 2)
-                .size(btnWidth, btnHeight)
+                .bounds(panelX + 1 + 2 * btnWidth, panelY + 2, btnWidth, btnHeight)
                 .build();
 
         addRenderableWidget(saveButton);
@@ -139,9 +137,12 @@ public class HudEditorScreen extends Screen {
     //? if >=26.4 {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
-    //?} else {
+    //?} else if >=26.1 {
     /*@Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    *///?} else {
+    /*@Override
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
     *///?}
         Minecraft mc = Minecraft.getInstance();
 
@@ -150,12 +151,14 @@ public class HudEditorScreen extends Screen {
             drawHotbarReference(graphics);
             String msg1 = "HUD Layout Editor is locked in Auto Adjust mode!";
             String msg2 = "Switch to Set Manually in the config to unlock.";
-            graphics.centeredText(mc.font, msg1, screenWidth / 2, screenHeight / 2 - 14, 0xFFFF4444);
-            graphics.centeredText(mc.font, msg2, screenWidth / 2, screenHeight / 2, 0xFFFF4444);
+            RenderUtil.drawCenteredText(graphics, mc.font, msg1, screenWidth / 2, screenHeight / 2 - 14, 0xFFFF4444);
+            RenderUtil.drawCenteredText(graphics, mc.font, msg2, screenWidth / 2, screenHeight / 2, 0xFFFF4444);
             //? if >=26.4 {
             super.extractRenderState(graphics);
-            //?} else {
+            //?} else if >=26.1 {
             /*super.extractRenderState(graphics, mouseX, mouseY, delta);
+            *///?} else {
+            /*super.render(graphics, mouseX, mouseY, delta);
             *///?}
             return;
         }
@@ -178,12 +181,14 @@ public class HudEditorScreen extends Screen {
         // Render buttons on top
         //? if >=26.4 {
         super.extractRenderState(graphics);
-        //?} else {
+        //?} else if >=26.1 {
         /*super.extractRenderState(graphics, mouseX, mouseY, delta);
+        *///?} else {
+        /*super.render(graphics, mouseX, mouseY, delta);
         *///?}
 
         // Draw instructions
-        graphics.centeredText(mc.font, "Drag to reposition. Right-click HUD to cycle anchor.",
+        RenderUtil.drawCenteredText(graphics, mc.font, "Drag to reposition. Right-click HUD to cycle anchor.",
                 screenWidth / 2, 10, 0xCCCCCC);
     }
 
@@ -288,7 +293,7 @@ public class HudEditorScreen extends Screen {
             int textWidth = mc.font.width(labelText);
             graphics.fill(x + w / 2 - textWidth / 2 - 2, labelY - 1,
                     x + w / 2 + textWidth / 2 + 2, labelY + 9, 0xAA000000);
-            graphics.centeredText(mc.font, labelText, x + w / 2, labelY, 0xFFFFFF00);
+            RenderUtil.drawCenteredText(graphics, mc.font, labelText, x + w / 2, labelY, 0xFFFFFF00);
         }
     }
 
@@ -317,21 +322,60 @@ public class HudEditorScreen extends Screen {
         graphics.fill(hotbarRight - 1, hotbarY, hotbarRight, hotbarY + 22, alpha);
 
         // Label
-        graphics.centeredText(Minecraft.getInstance().font, "HOTBAR (fixed, cannot place HUDs here)",
+        RenderUtil.drawCenteredText(graphics, Minecraft.getInstance().font, "HOTBAR (fixed, cannot place HUDs here)",
                 centerX, screenHeight - 28, 0x666666);
     }
 
     // ---------- Mouse handling ----------
 
+    //? if >=1.21.9 {
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean isDragging) {
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean isDragging) {
         if (isDragging) return super.mouseClicked(event, isDragging);
+        if (handleMouseClicked(event.x(), event.y(), event.button())) return true;
+        return super.mouseClicked(event, false);
+    }
 
-        double mouseX = event.x();
-        double mouseY = event.y();
+    @Override
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
+        if (event.button() == 0 && draggingHud != null) {
+            draggingHud = null;
+            return true;
+        }
+        return super.mouseReleased(event);
+    }
 
+    @Override
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dragX, double dragY) {
+        if (draggingHud != null && handleMouseDragged(event.x(), event.y())) return true;
+        return super.mouseDragged(event, dragX, dragY);
+    }
+    //?} else {
+    /*@Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (handleMouseClicked(mouseX, mouseY, button)) return true;
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && draggingHud != null) {
+            draggingHud = null;
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (draggingHud != null && handleMouseDragged(mouseX, mouseY)) return true;
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+    *///?}
+
+    private boolean handleMouseClicked(double mouseX, double mouseY, int button) {
         // Right-click: cycle anchor of the HUD under the cursor
-        if (event.button() == 1) {
+        if (button == 1) {
             for (HudElement elem : HUD_ELEMENTS) {
                 int[] px = getPixelPos(elem.id);
                 int x = px[0], y = px[1];
@@ -342,11 +386,11 @@ public class HudEditorScreen extends Screen {
                     return true;
                 }
             }
-            return super.mouseClicked(event, false);
+            return false;
         }
 
         // Left-click: start dragging
-        if (event.button() == 0) {
+        if (button == 0) {
             for (HudElement elem : HUD_ELEMENTS) {
                 int[] px = getPixelPos(elem.id);
                 int x = px[0], y = px[1];
@@ -359,38 +403,23 @@ public class HudEditorScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(event, false);
+        return false;
     }
 
-    @Override
-    public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == 0 && draggingHud != null) {
-            draggingHud = null;
-            return true;
+    private boolean handleMouseDragged(double mouseX, double mouseY) {
+        int newPixelX = (int) mouseX - dragOffsetX;
+        int newPixelY = (int) mouseY - dragOffsetY;
+
+        // Clamp to screen bounds
+        HudElement elem = findElement(draggingHud);
+        if (elem != null) {
+            newPixelX = Math.max(0, Math.min(newPixelX, screenWidth - elem.defaultWidth));
+            newPixelY = Math.max(0, Math.min(newPixelY, screenHeight - elem.defaultHeight));
         }
-        return super.mouseReleased(event);
-    }
 
-    @Override
-    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        if (draggingHud != null) {
-            double mouseX = event.x();
-            double mouseY = event.y();
-            int newPixelX = (int) mouseX - dragOffsetX;
-            int newPixelY = (int) mouseY - dragOffsetY;
-
-            // Clamp to screen bounds
-            HudElement elem = findElement(draggingHud);
-            if (elem != null) {
-                newPixelX = Math.max(0, Math.min(newPixelX, screenWidth - elem.defaultWidth));
-                newPixelY = Math.max(0, Math.min(newPixelY, screenHeight - elem.defaultHeight));
-            }
-
-            // Convert clamped pixel back to percentage using the current anchor
-            setPercentFromPixel(draggingHud, newPixelX, newPixelY);
-            return true;
-        }
-        return super.mouseDragged(event, dragX, dragY);
+        // Convert clamped pixel back to percentage using the current anchor
+        setPercentFromPixel(draggingHud, newPixelX, newPixelY);
+        return true;
     }
 
     private HudElement findElement(String id) {
@@ -425,7 +454,7 @@ public class HudEditorScreen extends Screen {
     private void closeAndRestore() {
         if (this.minecraft != null) {
             if (previousScreen != null) {
-                this.minecraft.gui.setScreen(previousScreen);
+                ClientCompat.setScreen(previousScreen);
             } else {
                 this.onClose();
             }
@@ -514,7 +543,6 @@ public class HudEditorScreen extends Screen {
         return false;
     }
 
-    @Override
     public boolean isInGameUi() {
         return true;
     }

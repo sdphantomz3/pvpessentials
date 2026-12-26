@@ -1,5 +1,5 @@
 plugins {
-    id("net.fabricmc.fabric-loom") version "1.20.2"
+    id("dev.kikugie.loom-back-compat")
     id("maven-publish")
 }
 
@@ -7,7 +7,15 @@ version = "${sc.properties["mod.version"]}+${sc.current.version}"
 group = sc.properties["mod.group"]
 base.archivesName = sc.properties["mod.id"]
 
+val requiredJava: JavaVersion = when {
+    sc.current.parsed >= "26.1" -> JavaVersion.VERSION_25
+    sc.current.parsed >= "1.20.5" -> JavaVersion.VERSION_21
+    else -> JavaVersion.VERSION_17
+}
+val javaVersion = requiredJava.majorVersion.toInt()
+
 repositories {
+    mavenLocal()
     exclusiveContent {
         forRepository {
             maven {
@@ -18,6 +26,10 @@ repositories {
         filter {
             includeGroup("maven.modrinth")
         }
+    }
+    maven {
+        name = "Terraformers"
+        url = uri("https://maven.terraformersmc.com/releases/")
     }
 }
 
@@ -39,40 +51,50 @@ loom {
 dependencies {
     // Minecraft
     minecraft("com.mojang:minecraft:${sc.current.version}")
+    loomx.applyMojangMappings()
 
     // Fabric Loader
-    implementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
+    modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
 
-    // Fabric API
-    implementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
+    // Fabric API (only the modules used by the mod)
+    modImplementation(fabricApi.module("fabric-lifecycle-events-v1", sc.properties["deps.fabric_api"]))
+    modImplementation(fabricApi.module("fabric-rendering-v1", sc.properties["deps.fabric_api"]))
+
+    // Mod Menu (optional integration; only the API itself is needed at compile time)
+    modCompileOnly("com.terraformersmc:modmenu:${sc.properties["deps.modmenu"]}") {
+        isTransitive = false
+    }
 
     // DLib
-    implementation("maven.modrinth:Iz8w3MCj:${sc.properties["deps.dlib"]}")
+    modImplementation("com.drypted:dlib:${sc.properties["deps.dlib_version"]}+${sc.current.version}")
 }
 
-tasks.processResources {
+tasks.withType<ProcessResources>().configureEach {
     val version = project.version
     val minecraftCompat = sc.properties["mod.mc_compat"]
     inputs.property("version", version)
     inputs.property("minecraftCompat", minecraftCompat)
+    inputs.property("javaVersion", javaVersion)
 
     filesMatching("fabric.mod.json") {
         expand(
             "version" to version,
-            "minecraft_compat" to minecraftCompat
+            "minecraft_compat" to minecraftCompat,
+            "java_version" to javaVersion
         )
+    }
+    filesMatching("*.mixins.json") {
+        filter { it.replace("JAVA_25", "JAVA_$javaVersion") }
     }
 }
 
 tasks.withType<JavaCompile>().configureEach {
-    options.release = 25
+    options.release = javaVersion
 }
 
 java {
-    withSourcesJar()
-
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
+    sourceCompatibility = requiredJava
+    targetCompatibility = requiredJava
 }
 
 tasks.jar {
@@ -87,6 +109,7 @@ tasks.jar {
 publishing {
     publications {
         create<MavenPublication>("mavenJava") {
+            artifactId = sc.properties["mod.id"]
             from(components["java"])
         }
     }

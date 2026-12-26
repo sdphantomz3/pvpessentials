@@ -20,6 +20,9 @@
 		],
 		"client": [
 			"com.drypted.pvpessentials.client.PVPEssentialsClient"
+		],
+		"modmenu": [
+			"com.drypted.pvpessentials.client.integration.PVPEssentialsModMenuIntegration"
 		]
 	},
 	"mixins": [
@@ -29,11 +32,14 @@
 			"environment": "client"
 		}
 	],
+	"recommends": {
+		"modmenu": "*"
+	},
 	"depends": {
 		"fabricloader": ">=0.19.3",
 		"minecraft": "${minecraft_compat}",
-		"java": ">=25",
+		"java": ">=${java_version}",
 		"fabric-api": "*",
-		"dlib": ">=1.4.0"
+		"dlib": ">=1.6.0"
 	}
 }

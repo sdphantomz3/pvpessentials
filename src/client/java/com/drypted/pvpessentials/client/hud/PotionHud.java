@@ -2,15 +2,10 @@ package com.drypted.pvpessentials.client.hud;
 
 import com.drypted.dlib.client.config.ConfigManager;
 import com.drypted.pvpessentials.client.PVPEssentialsClient;
+import com.drypted.pvpessentials.client.util.ClientCompat;
 import com.drypted.pvpessentials.client.util.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.DeltaTracker;
-//? if >=26.4 {
-import net.minecraft.client.gui.GuiPipeline;
-//?} else {
-/*import net.minecraft.client.renderer.RenderPipelines;
-*///?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +15,7 @@ import java.util.List;
 
 public class PotionHud {
 
-    private static final Identifier HOTBAR_TEXTURE = Identifier.fromNamespaceAndPath("minecraft", "textures/gui/sprites/hud/hotbar.png");
+    private static final Identifier HOTBAR_TEXTURE = ClientCompat.id("minecraft", "textures/gui/sprites/hud/hotbar.png");
     private static final int MAX_COLS = 4;
 
     private static final int ELEM_WIDTH = 82;
@@ -78,7 +73,7 @@ public class PotionHud {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
 
-        if (player == null || player.isSpectator() || minecraft.gui.hud.isHidden()) return;
+        if (player == null || player.isSpectator() || ClientCompat.isHudHidden()) return;
 
         List<ItemStack> trackedPotions = new ArrayList<>();
         int containerSize = player.getInventory().getContainerSize();
@@ -87,7 +82,7 @@ public class PotionHud {
             if (!stack.isEmpty() && isPotion(stack)) {
                 boolean combined = false;
                 for (ItemStack tracked : trackedPotions) {
-                    if (ItemStack.isSameItemSameComponents(tracked, stack)) {
+                    if (ClientCompat.sameItem(tracked, stack)) {
                         tracked.setCount(tracked.getCount() + stack.getCount());
                         combined = true;
                         break;
@@ -110,10 +105,6 @@ public class PotionHud {
         renderPotions(graphics, trackedPotions, startX, baseYPos);
     }
 
-    public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
-        render(graphics);
-    }
-
     /**
      * Called by HudEditorScreen to render a preview at the given position.
      */
@@ -128,7 +119,7 @@ public class PotionHud {
             if (!stack.isEmpty() && (stack.is(Items.POTION) || stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION))) {
                 boolean combined = false;
                 for (ItemStack tracked : trackedPotions) {
-                    if (ItemStack.isSameItemSameComponents(tracked, stack)) {
+                    if (ClientCompat.sameItem(tracked, stack)) {
                         tracked.setCount(tracked.getCount() + stack.getCount());
                         combined = true;
                         break;
@@ -155,13 +146,8 @@ public class PotionHud {
             int srcV = (totalRows == 1) ? 0 : (rowIndex == 0 ? 1 : (rowIndex == totalRows - 1 ? 0 : 1));
             int srcHeight = (totalRows == 1) ? 22 : (rowIndex == 0 || rowIndex == totalRows - 1 ? 21 : 20);
             currentY -= srcHeight;
-            //? if >=26.4 {
-            g.blit(GuiPipeline.TEXTURED, HOTBAR_TEXTURE, startX, currentY, 0, srcV, textureWidth, srcHeight, 182, 22);
-            g.blit(GuiPipeline.TEXTURED, HOTBAR_TEXTURE, startX + textureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
-            //?} else {
-            /*g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, startX, currentY, 0, srcV, textureWidth, srcHeight, 182, 22);
-            g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, startX + textureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
-            *///?}
+            RenderUtil.drawTexture(g, HOTBAR_TEXTURE, startX, currentY, 0, srcV, textureWidth, srcHeight, 182, 22);
+            RenderUtil.drawTexture(g, HOTBAR_TEXTURE, startX + textureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
         }
         for (int i = 0; i < totalItems; i++) {
             int rowIndex = i / itemsPerRow;

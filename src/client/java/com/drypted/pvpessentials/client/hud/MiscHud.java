@@ -2,15 +2,10 @@ package com.drypted.pvpessentials.client.hud;
 
 import com.drypted.dlib.client.config.ConfigManager;
 import com.drypted.pvpessentials.client.PVPEssentialsClient;
+import com.drypted.pvpessentials.client.util.ClientCompat;
 import com.drypted.pvpessentials.client.util.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.DeltaTracker;
-//? if >=26.4 {
-import net.minecraft.client.gui.GuiPipeline;
-//?} else {
-/*import net.minecraft.client.renderer.RenderPipelines;
-*///?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -23,7 +18,7 @@ import java.util.Set;
 
 public class MiscHud {
 
-    private static final Identifier HOTBAR_TEXTURE = Identifier.fromNamespaceAndPath("minecraft", "textures/gui/sprites/hud/hotbar.png");
+    private static final Identifier HOTBAR_TEXTURE = ClientCompat.id("minecraft", "textures/gui/sprites/hud/hotbar.png");
     private static final int SLOT_PX = 20;
 
     private static final int ELEM_WIDTH = 22;  // one slot wide + border
@@ -104,8 +99,8 @@ public class MiscHud {
                 try {
                     String[] parts = id.split(":");
                     if (parts.length == 2) {
-                        Identifier identifier = Identifier.fromNamespaceAndPath(parts[0], parts[1]);
-                        Item item = BuiltInRegistries.ITEM.getValue(identifier);
+                        Identifier identifier = ClientCompat.id(parts[0], parts[1]);
+                        Item item = ClientCompat.getItem(identifier);
                         if (item != null) {
                             itemSet.add(item);
                         }
@@ -127,7 +122,7 @@ public class MiscHud {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
 
-        if (player == null || player.isSpectator() || minecraft.gui.hud.isHidden()) return;
+        if (player == null || player.isSpectator() || ClientCompat.isHudHidden()) return;
 
         List<Item> targetItems = getTrackedItems();
         if (targetItems.isEmpty()) return;
@@ -159,10 +154,6 @@ public class MiscHud {
         int baseYPos = pos[1];
 
         renderMisc(graphics, itemsToRender, startX, baseYPos, isVerticalStack());
-    }
-
-    public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
-        render(graphics);
     }
 
     /**
@@ -209,8 +200,8 @@ public class MiscHud {
                 try {
                     String[] parts = id.split(":");
                     if (parts.length == 2) {
-                        Identifier identifier = Identifier.fromNamespaceAndPath(parts[0], parts[1]);
-                        Item item = BuiltInRegistries.ITEM.getValue(identifier);
+                        Identifier identifier = ClientCompat.id(parts[0], parts[1]);
+                        Item item = ClientCompat.getItem(identifier);
                         if (item != null) {
                             itemSet.add(item);
                         }
@@ -248,13 +239,8 @@ public class MiscHud {
 
                 int rowTextureWidth = SLOT_PX + 1;
                 currentY -= srcHeight;
-                //? if >=26.4 {
-                g.blit(GuiPipeline.TEXTURED, HOTBAR_TEXTURE, startX, currentY, 0, srcV, rowTextureWidth, srcHeight, 182, 22);
-                g.blit(GuiPipeline.TEXTURED, HOTBAR_TEXTURE, startX + rowTextureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
-                //?} else {
-                /*g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, startX, currentY, 0, srcV, rowTextureWidth, srcHeight, 182, 22);
-                g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, startX + rowTextureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
-                *///?}
+                RenderUtil.drawTexture(g, HOTBAR_TEXTURE, startX, currentY, 0, srcV, rowTextureWidth, srcHeight, 182, 22);
+                RenderUtil.drawTexture(g, HOTBAR_TEXTURE, startX + rowTextureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
             }
 
             for (int i = 0; i < totalItems; i++) {
@@ -290,13 +276,8 @@ public class MiscHud {
 
                 int rowTextureWidth = (slotsInThisRow * SLOT_PX) + 1;
                 currentY -= srcHeight;
-                //? if >=26.4 {
-                g.blit(GuiPipeline.TEXTURED, HOTBAR_TEXTURE, startX, currentY, 0, srcV, rowTextureWidth, srcHeight, 182, 22);
-                g.blit(GuiPipeline.TEXTURED, HOTBAR_TEXTURE, startX + rowTextureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
-                //?} else {
-                /*g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, startX, currentY, 0, srcV, rowTextureWidth, srcHeight, 182, 22);
-                g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, startX + rowTextureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
-                *///?}
+                RenderUtil.drawTexture(g, HOTBAR_TEXTURE, startX, currentY, 0, srcV, rowTextureWidth, srcHeight, 182, 22);
+                RenderUtil.drawTexture(g, HOTBAR_TEXTURE, startX + rowTextureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
             }
 
             for (int i = 0; i < totalItems; i++) {
