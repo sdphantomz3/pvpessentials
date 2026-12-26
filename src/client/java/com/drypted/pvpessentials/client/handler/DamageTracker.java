@@ -73,12 +73,17 @@ public class DamageTracker {
             }
 
             // 2. Track Melee Attacks
-            if (player.swinging && !wasSwingingLastTick) {
+            //? if >=26.3 {
+            boolean swinging = player.isSwinging();
+            //?} else {
+            /*boolean swinging = player.swinging;
+            *///?}
+            if (swinging && !wasSwingingLastTick) {
                 if (client.hitResult instanceof EntityHitResult entityHit) {
                     RECENTLY_MELEE_ATTACKED.put(entityHit.getEntity().getUUID(), currentGameTime);
                 }
             }
-            wasSwingingLastTick = player.swinging;
+            wasSwingingLastTick = swinging;
 
             // 3. Proactive Projectile Threat Scanner
             // Scans the area around the player's active projectiles to defensively tag targets before impact

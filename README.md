@@ -2,6 +2,9 @@
 **Essential client-side PvP features, including armor, potion, and arrow HUDs, damage indicators, and much more!**
 
 Version Compatability: 
+- 26.4.1 (Fabric) -- **[WILL NOT WORK WITHOUT DLIB]**
+- 26.4 (Fabric) -- **[WILL NOT WORK WITHOUT DLIB]**
+- 26.3 (Fabric) -- **[WILL NOT WORK WITHOUT DLIB]**
 - 26.2 (Fabric) -- **[WILL NOT WORK WITHOUT DLIB]**
 - 26.1.2 (Fabric)
 - 1.21 (Fabric)
@@ -41,6 +44,14 @@ Version Compatability:
 
 ---
 ![Shows the config screen](https://cdn.modrinth.com/data/cached_images/7392ec64f4ff552626b9233aeab375eccb9a1b2f_0.webp)
+
+---
+
+**Building:** All supported Minecraft versions are built from this single branch using
+[Stonecutter](https://stonecutter.kikugie.dev/). Run `./gradlew build` to build every
+version, or target one with `./gradlew :26.4.1:build`. Each jar is written to
+`versions/<minecraft-version>/build/libs/`. Version-specific code changes are written
+with Stonecutter comments, e.g. `//? if >=26.4 { ... }`.
 
 ---
 

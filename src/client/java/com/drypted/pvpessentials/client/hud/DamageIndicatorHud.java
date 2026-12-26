@@ -7,7 +7,11 @@ import com.drypted.pvpessentials.client.util.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.renderer.RenderPipelines;
+//? if >=26.4 {
+import net.minecraft.client.gui.GuiPipeline;
+//?} else {
+/*import net.minecraft.client.renderer.RenderPipelines;
+*///?}
 import net.minecraft.resources.Identifier;
 
 public class DamageIndicatorHud {
@@ -83,7 +87,7 @@ public class DamageIndicatorHud {
         return (float) (screenHeight / 2f - ELEM_HEIGHT / 2f) / screenHeight;
     }
 
-    public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public void render(GuiGraphicsExtractor graphics) {
         if (!isEnabled()) return;
         if (previewMode) return;
 
@@ -97,6 +101,10 @@ public class DamageIndicatorHud {
         int baseY = pos[1];
 
         renderDamageGraphics(graphics, baseX, baseY, getScale(), getLifetime(), isHeartsMode());
+    }
+
+    public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        render(graphics);
     }
 
     /**
@@ -113,7 +121,11 @@ public class DamageIndicatorHud {
         graphics.pose().scale(scale, scale);
 
         // Render heart icon
-        graphics.blit(RenderPipelines.GUI_TEXTURED, HEART_CONTAINER_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
+        //? if >=26.4 {
+        graphics.blit(GuiPipeline.TEXTURED, HEART_CONTAINER_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
+        //?} else {
+        /*graphics.blit(RenderPipelines.GUI_TEXTURED, HEART_CONTAINER_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
+        *///?}
 
         // Render sample text
         graphics.text(mc.font, "2.0", 10, 0, 0xFF5555, true);
@@ -146,9 +158,17 @@ public class DamageIndicatorHud {
             g.pose().translate(-4.5f, -4.5f);
 
             if (ind.isDamageTaken) {
-                g.blit(RenderPipelines.GUI_TEXTURED, HEART_CONTAINER_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
+                //? if >=26.4 {
+                g.blit(GuiPipeline.TEXTURED, HEART_CONTAINER_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
+                //?} else {
+                /*g.blit(RenderPipelines.GUI_TEXTURED, HEART_CONTAINER_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
+                *///?}
             } else {
-                g.blit(RenderPipelines.GUI_TEXTURED, HEART_FULL_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
+                //? if >=26.4 {
+                g.blit(GuiPipeline.TEXTURED, HEART_FULL_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
+                //?} else {
+                /*g.blit(RenderPipelines.GUI_TEXTURED, HEART_FULL_TEXTURE, 0, 0, 0, 0, 9, 9, 9, 9);
+                *///?}
             }
             g.pose().popMatrix();
 

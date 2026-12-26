@@ -6,7 +6,11 @@ import com.drypted.pvpessentials.client.util.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.renderer.RenderPipelines;
+//? if >=26.4 {
+import net.minecraft.client.gui.GuiPipeline;
+//?} else {
+/*import net.minecraft.client.renderer.RenderPipelines;
+*///?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -116,7 +120,7 @@ public class MiscHud {
         return cachedTrackedItems;
     }
 
-    public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public void render(GuiGraphicsExtractor graphics) {
         if (!isEnabled()) return;
         if (previewMode) return;
 
@@ -155,6 +159,10 @@ public class MiscHud {
         int baseYPos = pos[1];
 
         renderMisc(graphics, itemsToRender, startX, baseYPos, isVerticalStack());
+    }
+
+    public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        render(graphics);
     }
 
     /**
@@ -240,8 +248,13 @@ public class MiscHud {
 
                 int rowTextureWidth = SLOT_PX + 1;
                 currentY -= srcHeight;
-                g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, startX, currentY, 0, srcV, rowTextureWidth, srcHeight, 182, 22);
+                //? if >=26.4 {
+                g.blit(GuiPipeline.TEXTURED, HOTBAR_TEXTURE, startX, currentY, 0, srcV, rowTextureWidth, srcHeight, 182, 22);
+                g.blit(GuiPipeline.TEXTURED, HOTBAR_TEXTURE, startX + rowTextureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
+                //?} else {
+                /*g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, startX, currentY, 0, srcV, rowTextureWidth, srcHeight, 182, 22);
                 g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, startX + rowTextureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
+                *///?}
             }
 
             for (int i = 0; i < totalItems; i++) {
@@ -277,8 +290,13 @@ public class MiscHud {
 
                 int rowTextureWidth = (slotsInThisRow * SLOT_PX) + 1;
                 currentY -= srcHeight;
-                g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, startX, currentY, 0, srcV, rowTextureWidth, srcHeight, 182, 22);
+                //? if >=26.4 {
+                g.blit(GuiPipeline.TEXTURED, HOTBAR_TEXTURE, startX, currentY, 0, srcV, rowTextureWidth, srcHeight, 182, 22);
+                g.blit(GuiPipeline.TEXTURED, HOTBAR_TEXTURE, startX + rowTextureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
+                //?} else {
+                /*g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, startX, currentY, 0, srcV, rowTextureWidth, srcHeight, 182, 22);
                 g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, startX + rowTextureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
+                *///?}
             }
 
             for (int i = 0; i < totalItems; i++) {

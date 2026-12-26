@@ -65,7 +65,7 @@ public class ArrowHud {
         return (float) (screenHeight / 2f - ELEM_HEIGHT / 2f) / screenHeight;
     }
 
-    public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public void render(GuiGraphicsExtractor graphics) {
         if (!isEnabled()) return;
         if (previewMode) return;
 
@@ -86,6 +86,10 @@ public class ArrowHud {
         int renderY = pos[1];
 
         renderArrow(graphics, renderX, renderY);
+    }
+
+    public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        render(graphics);
     }
 
     /**

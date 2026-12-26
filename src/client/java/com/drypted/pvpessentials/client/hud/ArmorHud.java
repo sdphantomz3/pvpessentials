@@ -6,7 +6,11 @@ import com.drypted.pvpessentials.client.util.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.renderer.RenderPipelines;
+//? if >=26.4 {
+import net.minecraft.client.gui.GuiPipeline;
+//?} else {
+/*import net.minecraft.client.renderer.RenderPipelines;
+*///?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -71,7 +75,7 @@ public class ArmorHud {
         return 1.0f;
     }
 
-    public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public void render(GuiGraphicsExtractor graphics) {
         if (!isEnabled()) return;
         if (previewMode) return; // In preview mode, renderPreview is called instead
 
@@ -103,6 +107,10 @@ public class ArmorHud {
         int baseYPos = pos[1];
 
         renderAt(graphics, armorItems, startX, baseYPos);
+    }
+
+    public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        render(graphics);
     }
 
     /**
@@ -137,10 +145,17 @@ public class ArmorHud {
             int srcHeight = (totalRows == 1) ? 22
                     : (rowIndex == 0 || rowIndex == totalRows - 1 ? 21 : 20);
             currentY -= srcHeight;
-            g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE,
+            //? if >=26.4 {
+            g.blit(GuiPipeline.TEXTURED, HOTBAR_TEXTURE,
+                    startX, currentY, 0, srcV, textureWidth, srcHeight, 182, 22);
+            g.blit(GuiPipeline.TEXTURED, HOTBAR_TEXTURE,
+                    startX + textureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
+            //?} else {
+            /*g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE,
                     startX, currentY, 0, srcV, textureWidth, srcHeight, 182, 22);
             g.blit(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE,
                     startX + textureWidth, currentY, 181, srcV, 1, srcHeight, 182, 22);
+            *///?}
         }
 
         // Render items

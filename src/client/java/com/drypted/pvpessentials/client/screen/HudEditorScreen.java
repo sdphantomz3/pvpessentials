@@ -136,8 +136,13 @@ public class HudEditorScreen extends Screen {
 
     // ---------- Rendering ----------
 
+    //? if >=26.4 {
     @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+    //?} else {
+    /*@Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    *///?}
         Minecraft mc = Minecraft.getInstance();
 
         if (autoAdjustLocked) {
@@ -147,7 +152,11 @@ public class HudEditorScreen extends Screen {
             String msg2 = "Switch to Set Manually in the config to unlock.";
             graphics.centeredText(mc.font, msg1, screenWidth / 2, screenHeight / 2 - 14, 0xFFFF4444);
             graphics.centeredText(mc.font, msg2, screenWidth / 2, screenHeight / 2, 0xFFFF4444);
-            super.extractRenderState(graphics, mouseX, mouseY, delta);
+            //? if >=26.4 {
+            super.extractRenderState(graphics);
+            //?} else {
+            /*super.extractRenderState(graphics, mouseX, mouseY, delta);
+            *///?}
             return;
         }
 
@@ -167,7 +176,11 @@ public class HudEditorScreen extends Screen {
         drawHotbarReference(graphics);
 
         // Render buttons on top
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        //? if >=26.4 {
+        super.extractRenderState(graphics);
+        //?} else {
+        /*super.extractRenderState(graphics, mouseX, mouseY, delta);
+        *///?}
 
         // Draw instructions
         graphics.centeredText(mc.font, "Drag to reposition. Right-click HUD to cycle anchor.",
