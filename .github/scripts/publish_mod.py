@@ -427,6 +427,31 @@ class ModrinthPublisher:
         return f"https://modrinth.com/mod/{self.project_id}/version/{version_id}"
 
 
+def load_state(path: str) -> dict[str, Any]:
+    if path and os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as fh:
+                data = json.load(fh)
+            if isinstance(data, dict):
+                return data
+        except (OSError, json.JSONDecodeError):
+            pass
+    return {}
+
+
+def save_state(path: str, state: dict[str, Any]) -> None:
+    if not path:
+        return
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    tmp_path = f"{path}.tmp"
+    with open(tmp_path, "w", encoding="utf-8") as fh:
+        json.dump(state, fh, indent=2, sort_keys=True)
+        fh.write("\n")
+    os.replace(tmp_path, path)
+
+
 class CurseForgePublisher:
     def __init__(
         self,
@@ -435,13 +460,21 @@ class CurseForgePublisher:
         token: str,
         dep_project_id: str,
         dep_slug: str,
+        state_path: str,
     ):
         self.project_id = project_id
         self.slug = slug
         self.token = token
         self.dep_project_id = dep_project_id
         self.dep_slug = dep_slug
-        self.existing_names: set[str] | None = None
+        self.state_path = state_path
+        self.state = load_state(state_path)
+        files = self.state.get("curseforge_files")
+        if not isinstance(files, dict):
+            files = {}
+            self.state["curseforge_files"] = files
+        self.state_files: dict[str, Any] = files
+        self.existing_names: set[str] = set()
 
     def headers(self) -> dict[str, str]:
         return {"Accept": "application/json", "X-Api-Token": self.token}
@@ -458,12 +491,19 @@ class CurseForgePublisher:
         return []
 
     def load_existing(self) -> None:
-        payload = json_request(
-            "GET",
-            f"{CURSEFORGE_API}/projects/{self.project_id}/files",
-            headers=self.headers(),
-            retries=3,
-        )
+        try:
+            payload = json_request(
+                "GET",
+                f"{CURSEFORGE_API}/projects/{self.project_id}/files",
+                headers=self.headers(),
+                retries=3,
+            )
+        except HttpError as exc:
+            print(
+                f"  note: CurseForge file listing unavailable ({exc.status}); "
+                "using .github/publish-state.json for duplicates"
+            )
+            return
         names: set[str] = set()
         for item in self._extract_files(payload):
             for key in ("fileName", "filename", "name", "displayName"):
@@ -473,11 +513,12 @@ class CurseForgePublisher:
         self.existing_names = names
 
     def check(self, info: AssetInfo) -> str | None:
-        if self.existing_names is None:
-            return None
-        names = {info.filename.lower(), info.version_number.lower()}
-        if names & self.existing_names:
-            return "file already exists"
+        if info.filename in self.state_files:
+            return "already published (publish state)"
+        if info.filename.lower() in self.existing_names:
+            return "file already exists on CurseForge"
+        if info.version_number.lower() in self.existing_names:
+            return "display name already exists on CurseForge"
         return None
 
     def upload(
@@ -511,10 +552,11 @@ class CurseForgePublisher:
             info.data,
             headers=self.headers(),
         ) or {}
-        if self.existing_names is not None:
-            self.existing_names.add(info.filename.lower())
-            self.existing_names.add(info.version_number.lower())
-        file_id = result.get("id", "?")
+        self.existing_names.add(info.filename.lower())
+        self.existing_names.add(info.version_number.lower())
+        file_id = result.get("id", "unknown")
+        self.state_files[info.filename] = file_id
+        save_state(self.state_path, self.state)
         if self.slug:
             return f"https://www.curseforge.com/minecraft/mc-mods/{self.slug}/files/{file_id}"
         return f"https://www.curseforge.com/projects/{self.project_id} (file {file_id})"
@@ -546,6 +588,11 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         default=env_bool("DRY_RUN"),
         help="Print what would be uploaded without uploading.",
+    )
+    parser.add_argument(
+        "--state-file",
+        default=os.environ.get("PUBLISH_STATE_FILE", ".github/publish-state.json"),
+        help="Path to the publish state JSON file.",
     )
     return parser.parse_args()
 
@@ -600,13 +647,17 @@ def main() -> int:
             token=cf_token,
             dep_project_id=os.environ.get("CURSEFORGE_DEPENDENCY_PROJECT_ID", "").strip(),
             dep_slug=os.environ.get("CURSEFORGE_DEPENDENCY_SLUG", "").strip(),
+            state_path=args.state_file,
         )
         print(f"CurseForge project: {cf_id} ({cf.slug or 'no slug'})")
         if cf_token:
             cf.load_existing()
-            print(f"  existing CurseForge files: {len(cf.existing_names or [])}")
+            print(
+                f"  tracked CurseForge files: {len(cf.state_files)} state, "
+                f"{len(cf.existing_names)} from API"
+            )
         elif dry_run:
-            print("  CURSEFORGE_TOKEN not set; skipping CurseForge existing-file check (dry run)")
+            print("  CURSEFORGE_TOKEN not set; using publish state only (dry run)")
 
     releases = list_releases(repo)
     selected = select_releases(releases, args.tags)
